@@ -44,5 +44,5 @@ Ao rodar o arquivo, o sistema simula um processamento de linguagem natural:
 
 ## Nota de Crédito
 
-Conforme as regras da disciplina sobre o uso de IA Generativa, registro aqui que utilizei uma IA (Gemini) exclusivamente para tirar dúvidas de sintaxe da biblioteca `numpy` e para o brainstorming das operações matemáticas e regras de broadcasting dos tensores tridimensionais. A estruturação do código, a montagem do loop e a lógica de execução foram feitas por mim, sem o uso de classes prontas geradas por máquina.
+Conforme as regras da disciplina sobre o uso de IA Generativa, registro aqui que utilizei uma IA (Gemini) exclusivamente para tirar dúvidas de sintaxe da biblioteca `numpy` e para o brainstorming das operações matemáticas e regras de broadcasting dos tensores tridimensionais. A estruturação do código, a montagem do loop e a lógica de execução foram feitas por mim, sem o uso de classes prontas geradas por máquina. Mas os comentarios sobre o assunto foram gerados por IA.
 
