@@ -69,3 +69,48 @@ def ffn(x, W1, b1, W2, b2):
     # Segunda transformação linear contraindo de volta para d_model [cite: 67]
     return relu @ W2 + b2
 
+# =====================================================================
+# Passo 3: Empilhando tudo (N=6 camadas) [cite: 68, 69]
+# =====================================================================
+
+N = 6
+d_k = 64
+d_ff = 256 # Dimensão expandida padrão da FFN
+
+# Pré-inicializando todos os pesos aleatórios para as 6 camadas
+pesos = []
+for _ in range(N):
+    pesos.append({
+        'W_Q': np.random.randn(d_model, d_k),  # [cite: 36]
+        'W_K': np.random.randn(d_model, d_k),  # [cite: 36]
+        'W_V': np.random.randn(d_model, d_k),  # [cite: 36]
+        'W1':  np.random.randn(d_model, d_ff), # [cite: 64]
+        'b1':  np.zeros(d_ff),
+        'W2':  np.random.randn(d_ff, d_model), # [cite: 67]
+        'b2':  np.zeros(d_model)
+    })
+
+# Loop fazendo o tensor atravessar sequencialmente as camadas [cite: 70]
+for i in range(N):
+    p = pesos[i]
+    
+    # Fluxo exato exigido pelo laboratório: [cite: 71]
+    # 1. Atenção [cite: 72]
+    X_att = self_attention(X, p['W_Q'], p['W_K'], p['W_V'], d_k)
+    
+    # 2. Add e Normalização 1 [cite: 73]
+    X_norm1 = layer_norm(X + X_att)
+    
+    # 3. Feed Forward [cite: 74]
+    X_ffn = ffn(X_norm1, p['W1'], p['b1'], p['W2'], p['b2'])
+    
+    # 4. Add e Normalização 2 [cite: 75]
+    X_out = layer_norm(X_norm1 + X_ffn)
+    
+    # 5. O output vira o input da próxima [cite: 76]
+    X = X_out
+
+# Validação de Sanidade - Saída 
+print(f"Shape final de Z após a Camada 6: {X.shape}\n")
+print("--- Vetor Z (Representação Contínua Densa) ---")
+print(X)
