@@ -27,3 +27,45 @@ X = np.array([[embeddings[idx] for idx in frase_ids]])
 # Validação de Sanidade - Entrada 
 print(f"Shape inicial de X na Camada 1: {X.shape}")
 
+# =====================================================================
+# Passo 2: O Motor Matemático (Funções) 
+# =====================================================================
+
+def self_attention(X, W_Q, W_K, W_V, d_k):
+    # Gerando Q, K e V [cite: 37]
+    Q = X @ W_Q
+    K = X @ W_K
+    V = X @ W_V
+    
+    # Produto escalar entre Q e a transposta de K em 3D [cite: 38]
+    K_T = K.transpose(0, 2, 1) 
+    
+    # Scaling dividindo por sqrt(d_k) [cite: 39]
+    scores = (Q @ K_T) / np.sqrt(d_k)
+    
+    # Função Softmax própria usando np.exp [cite: 40]
+    # (Subtraímos o máximo para estabilidade numérica e evitar divisões por zero ou infinito)
+    exp_scores = np.exp(scores - np.max(scores, axis=-1, keepdims=True))
+    softmax_weights = exp_scores / np.sum(exp_scores, axis=-1, keepdims=True)
+    
+    # Multiplicando pela matriz de valores V [cite: 41]
+    return softmax_weights @ V
+
+def layer_norm(x, epsilon=1e-6):
+    # Cálculo da média e variância no último eixo [cite: 49]
+    mean = np.mean(x, axis=-1, keepdims=True)
+    var = np.var(x, axis=-1, keepdims=True)
+    
+    # Normalizando o tensor [cite: 57]
+    return (x - mean) / np.sqrt(var + epsilon)
+
+def ffn(x, W1, b1, W2, b2):
+    # Transformação linear e expansão [cite: 64, 65]
+    linear1 = x @ W1 + b1
+    
+    # Ativação ReLU [cite: 66]
+    relu = np.maximum(0, linear1)
+    
+    # Segunda transformação linear contraindo de volta para d_model [cite: 67]
+    return relu @ W2 + b2
+
